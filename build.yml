@@ -1,0 +1,29 @@
+name: Build NeuroLab
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check and build
+        run: npm run build
+      - name: Package browser build
+        run: cd dist && zip -r ../NeuroLab-v0.2-browser-build.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeuroLab-v0.2-browser-build
+          path: |
+            dist/
+            NeuroLab-v0.2-browser-build.zip
+          retention-days: 14
